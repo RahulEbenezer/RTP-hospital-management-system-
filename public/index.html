@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-main">
+          <p class="eyebrow">CareFlow Command Center</p>
+          <h1>Hospital Management System</h1>
+          <p class="hero-copy">
+            Real-time patient flow tracking, wait prediction, and staff operations in one live dashboard.
+          </p>
+        </div>
+        <div class="hero-panel">
+          <div class="hero-card">
+            <span>Mode</span>
+            <strong id="modeLabel">Patient Dashboard</strong>
+          </div>
+          <div class="hero-card">
+            <span>Connection</span>
+            <strong id="connectionStatus">Connecting...</strong>
+          </div>
+          <div class="hero-card live-clock-card">
+            <span>Hospital Time</span>
+            <strong id="clockTime">--:--:--</strong>
+            <small id="clockDate">--</small>
+          </div>
+        </div>
+      </header>
+
+      <nav class="mode-switcher" aria-label="Dashboard switcher">
+        <button class="mode-button active" data-mode="viewer">Patient Dashboard</button>
+        <button class="mode-button" data-mode="admin">Staff Dashboard</button>
+      </nav>
+
+      <main class="dashboard-grid">
+        <section class="panel summary-panel">
+          <div class="panel-header">
+            <h2>Ward Overview</h2>
+            <p>Live operational indicators across the patient queue.</p>
+          </div>
+          <div class="metric-grid" id="summaryMetrics"></div>
+        </section>
+
+        <section class="panel next-panel">
+          <div class="panel-header">
+            <h2>Next Patient</h2>
+            <p>Immediate patient details for the upcoming consultation.</p>
+          </div>
+          <div id="nextCustomerCard" class="next-customer empty-state">No patient waiting right now.</div>
+        </section>
+
+        <section class="panel queue-panel">
+          <div class="panel-header">
+            <h2>Patient Queue</h2>
+            <p>Current waiting list with predicted wait and service duration.</p>
+          </div>
+          <div id="queueList" class="queue-list"></div>
+        </section>
+
+        <section class="panel alerts-panel viewer-only">
+          <div class="panel-header">
+            <h2>Priority Alerts</h2>
+            <p>Patients who should be ready as their turn approaches.</p>
+          </div>
+          <div id="alertsList" class="alerts-list"></div>
+        </section>
+
+        <section class="panel viewer-input-panel viewer-only">
+          <div class="panel-header">
+            <h2>Patient Check-In</h2>
+            <p>Enter details to receive a live estimate for waiting time.</p>
+          </div>
+
+          <form id="viewerPredictionForm" class="form-card">
+            <div class="form-grid">
+              <label>
+                Patient Name
+                <input type="text" name="name" placeholder="Enter patient name" />
+              </label>
+              <label>
+                Party Size
+                <input type="number" name="partySize" min="1" max="12" value="1" />
+              </label>
+              <label>
+                Check-In Channel
+                <select name="channel">
+                  <option>Walk-in</option>
+                  <option>Mobile App</option>
+                  <option>Web Portal</option>
+                  <option>Kiosk</option>
+                </select>
+              </label>
+              <label>
+                Visit Type
+                <select name="serviceType">
+                  <option>General Inquiry</option>
+                  <option>Payment</option>
+                  <option>Document Verification</option>
+                  <option>Technical Support</option>
+                </select>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="assistanceRequired" />
+                Additional Assistance Needed
+              </label>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="primary-button">Register Patient</button>
+            </div>
+          </form>
+
+          <div id="viewerPredictionResult" class="prediction-result empty-state">
+            Fill in patient details to see a live estimated wait time.
+          </div>
+        </section>
+
+        <section class="panel analytics-panel">
+          <div class="panel-header">
+            <h2>Hospital Analytics</h2>
+            <p>Service trends and recent activity from operations.</p>
+          </div>
+          <div class="analytics-grid" id="analyticsCards"></div>
+          <div class="activity-feed" id="activityFeed"></div>
+        </section>
+
+        <section class="panel admin-panel admin-only hidden">
+          <div class="panel-header">
+            <h2>Staff Controls</h2>
+            <p>Adjust flow settings, add patients, and operate consultations.</p>
+          </div>
+
+          <form id="settingsForm" class="form-card">
+            <h3>Operations Settings</h3>
+            <div class="form-grid">
+              <label>
+                Active Counters
+                <input type="number" min="1" name="serviceCounters" required />
+              </label>
+              <label>
+                Avg Service Time (mins)
+                <input type="number" min="1" step="0.1" name="avgServiceMinutes" required />
+              </label>
+              <label>
+                Arrival Rate / Hour
+                <input type="number" min="0" step="0.1" name="arrivalRatePerHour" required />
+              </label>
+              <label>
+                Alert Threshold (mins)
+                <input type="number" min="1" name="alertsThresholdMinutes" required />
+              </label>
+            </div>
+            <button type="submit" class="primary-button">Save Settings</button>
+          </form>
+
+          <form id="customerForm" class="form-card">
+            <h3>Add Patient</h3>
+            <div class="form-grid">
+              <label>
+                Patient Name
+                <input type="text" name="name" placeholder="Enter patient name" required />
+              </label>
+              <label>
+                Party Size
+                <input type="number" name="partySize" min="1" max="12" value="1" required />
+              </label>
+              <label>
+                Check-In Channel
+                <select name="channel">
+                  <option>Walk-in</option>
+                  <option>Mobile App</option>
+                  <option>Web Portal</option>
+                  <option>Kiosk</option>
+                </select>
+              </label>
+              <label>
+                Visit Type
+                <select name="serviceType">
+                  <option>General Inquiry</option>
+                  <option>Payment</option>
+                  <option>Document Verification</option>
+                  <option>Technical Support</option>
+                </select>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="assistanceRequired" />
+                Additional Assistance Needed
+              </label>
+            </div>
+            <button type="submit" class="primary-button">Add Patient</button>
+          </form>
+
+          <div class="action-row">
+            <button id="serveNextButton" class="primary-button">Call Next Patient</button>
+            <button id="simulateArrivalButton" class="secondary-button">Simulate Walk-in</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="metricTemplate">
+      <article class="metric-card">
+        <span class="metric-label"></span>
+        <strong class="metric-value"></strong>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "smart-queue-manager",
+  "version": "1.0.0",
+  "description": "Real-time hospital management web application with staff and patient dashboards.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "queue-management",
+    "realtime",
+    "dashboard",
+    "waiting-time"
+  ],
+  "license": "MIT"
+}
